@@ -1,0 +1,88 @@
+Creative Commons Attribution 4.0 International (CC-BY-4.0)
+===========================================================
+
+WHAT THIS COVERS
+
+    data/      the derived corpus: corpus.parquet, cases.json, index.csv,
+               judgments/*.txt, base_rates.json, marker_stats.json, and the
+               hand-labelled sets under data/labelled/
+    models/    artefacts built from that corpus: corpus_embeddings.npy,
+               tfidf_retrieval.joblib, segmenter.joblib, triage.joblib
+
+models/ is listed here, not under the code licence, because every file in it
+is derived from the corpus text — the embeddings and the TF-IDF matrix are
+computed directly from judgment facts spans, and the two estimators are fitted
+on labelled sentences drawn from the judgments. They are derivatives of
+CC-BY-4.0 material and carry its attribution requirement with them.
+
+The code is licensed MIT; see LICENSE.
+
+
+UPSTREAM SOURCE AND REQUIRED ATTRIBUTION
+
+This corpus is a derivative of the `indian-high-court-judgments` dataset,
+published on the AWS Open Data Registry and maintained by Dattam Labs, and
+licensed CC-BY-4.0.
+
+    https://registry.opendata.aws/indian-high-court-judgments/
+
+Anyone redistributing this corpus, or anything derived from it, must retain
+attribution to that upstream dataset. A sufficient notice:
+
+    Derived from the Indian High Court Judgments dataset (Dattam Labs,
+    AWS Open Data Registry), licensed CC-BY-4.0, via ALIS (Shamanth S, 2026).
+
+Every row of the corpus carries `s3_pdf_key`, the exact upstream object path,
+so any case can be traced to its source PDF.
+
+Separately from the dataset licence, the judgments are public records of the
+High Courts of Delhi, Kerala and Karnataka, and are reproducible under
+s.52(1)(q) of the Copyright Act, 1957.
+
+
+LICENCE TERMS
+
+Licensed under the Creative Commons Attribution 4.0 International License.
+You are free to share and adapt the material for any purpose, including
+commercially, provided you give appropriate credit, link to the licence, and
+indicate if changes were made.
+
+The authoritative text of the licence is:
+
+    https://creativecommons.org/licenses/by/4.0/legalcode
+
+and the plain-language summary is at:
+
+    https://creativecommons.org/licenses/by/4.0/
+
+This file states the licence and the attribution it requires rather than
+reproducing the full legal code, so that the binding text is always the
+canonical one at the URL above. To have GitHub's licence detector recognise
+the data licence, drop the full legalcode text into this file verbatim.
+
+
+CHANGES MADE TO THE UPSTREAM DATASET
+
+Stated here because CC-BY-4.0 requires that modifications be indicated. In
+summary: selection to cheating/fraud quashing matters in three High Courts
+2020-2024, text extraction from the source PDFs, removal of per-page PDF
+furniture, sentence segmentation, outcome labelling partly by the courts' own
+disposition field and partly by a rule over the judgment text, and the
+addition of hand-labelled annotations that are this project's own work.
+Every stage, with counts retained at each step, is documented in
+docs/DATASET.md.
+
+
+A NOTE ON PERSONAL DATA
+
+These are real orders in real proceedings. They name the parties, their
+advocates and the judges, and a small number additionally contain contact
+details or account references that the courts themselves published in the
+text of the order: as measured over the 2,692 files, 9 contain an email
+address (16 distinct), 34 contain a ten-digit mobile number, 34 refer to a
+bank account number, 16 contain an IFSC-shaped string and 1 a PAN-shaped
+string.
+
+This is inherited from the public record and from the upstream dataset, and
+the CC-BY-4.0 licence addresses copyright rather than data protection.
+Redistributors should satisfy themselves about their own obligations.
