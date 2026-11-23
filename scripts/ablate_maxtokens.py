@@ -19,9 +19,15 @@ It was raised, and measured, and it is not an improvement. Recorded here
 rather than in prose because the measurement costs ~600s of embedding and
 the question comes back every time someone notices the 256.
 
-Measured, on the 1,452-case shipped index:
+Measured, on the 1,452-case shipped index. Every figure below except the
+cost reproduced exactly across two runs of this script.
 
-    cost                 247.5s -> 358.8s  (1.45x, +111s)
+    cost                 512 is slower, but the multiplier is not stable on
+                         one machine: two runs gave 247.5s -> 358.8s (1.45x)
+                         and 180.3s -> 473.4s (2.62x), the second with a test
+                         suite and a push competing for CPU. Quote it as
+                         roughly 1.5-2.5x and load-dependent, not as a
+                         number. The decision does not rest on it.
     cosine(256, 512)     median 0.9859; for the 1,274 truncated spans
                          median 0.9850, min 0.9608. The 178 spans that fit
                          inside 256 tokens return exactly 1.0000, which is
