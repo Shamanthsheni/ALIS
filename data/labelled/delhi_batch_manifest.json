@@ -1,0 +1,299 @@
+{
+  "generated": "2026-11-23",
+  "git_commit": "f4fe41162410d9ad1ffcd38582e42ae45b5d0de8",
+  "court": "Delhi",
+  "seed": 0,
+  "n_drawn": 40,
+  "frame": {
+    "description": "Delhi orders with >= 7 sentences, uncapped canonical split",
+    "court_total": 1326,
+    "frame_size": 1316,
+    "coverage_of_court": 0.9925,
+    "min_sentences": 7
+  },
+  "sentence_pipeline": "alis.sentences.split(strip_cause_title(full_text)) -- no max_sentences cap",
+  "numbering": "0-based, matching data/labelled/cuts.json and Segmentation.boundary",
+  "contains_model_output": false,
+  "documents": [
+    {
+      "doc_id": "DLHC010388372022",
+      "case_id": "DEL-2024-0186",
+      "year": 2024,
+      "n_sentences": 29,
+      "sheet": "01_DLHC010388372022"
+    },
+    {
+      "doc_id": "DLHC010291262023",
+      "case_id": "DEL-2023-0059",
+      "year": 2023,
+      "n_sentences": 65,
+      "sheet": "02_DLHC010291262023"
+    },
+    {
+      "doc_id": "DLHC010173702022",
+      "case_id": "DEL-2023-0152",
+      "year": 2023,
+      "n_sentences": 42,
+      "sheet": "03_DLHC010173702022"
+    },
+    {
+      "doc_id": "DLHC010029932023",
+      "case_id": "DEL-2023-0137",
+      "year": 2023,
+      "n_sentences": 54,
+      "sheet": "04_DLHC010029932023"
+    },
+    {
+      "doc_id": "DLHC010034032023",
+      "case_id": "DEL-2024-0078",
+      "year": 2024,
+      "n_sentences": 28,
+      "sheet": "05_DLHC010034032023"
+    },
+    {
+      "doc_id": "DLHC014976602018",
+      "case_id": "DEL-2020-0108",
+      "year": 2020,
+      "n_sentences": 21,
+      "sheet": "06_DLHC014976602018"
+    },
+    {
+      "doc_id": "DLHC010369202019",
+      "case_id": "DEL-2020-0022",
+      "year": 2020,
+      "n_sentences": 21,
+      "sheet": "07_DLHC010369202019"
+    },
+    {
+      "doc_id": "DLHC010221092024",
+      "case_id": "DEL-2024-0210",
+      "year": 2024,
+      "n_sentences": 39,
+      "sheet": "08_DLHC010221092024"
+    },
+    {
+      "doc_id": "DLHC010014002024",
+      "case_id": "DEL-2024-0032",
+      "year": 2024,
+      "n_sentences": 33,
+      "sheet": "09_DLHC010014002024"
+    },
+    {
+      "doc_id": "DLHC010036922019",
+      "case_id": "DEL-2020-0351",
+      "year": 2020,
+      "n_sentences": 20,
+      "sheet": "10_DLHC010036922019"
+    },
+    {
+      "doc_id": "DLHC010117132020",
+      "case_id": "DEL-2020-0053",
+      "year": 2020,
+      "n_sentences": 57,
+      "sheet": "11_DLHC010117132020"
+    },
+    {
+      "doc_id": "DLHC010481292022",
+      "case_id": "DEL-2023-0263",
+      "year": 2023,
+      "n_sentences": 63,
+      "sheet": "12_DLHC010481292022"
+    },
+    {
+      "doc_id": "DLHC010331222019",
+      "case_id": "DEL-2020-0029",
+      "year": 2020,
+      "n_sentences": 52,
+      "sheet": "13_DLHC010331222019"
+    },
+    {
+      "doc_id": "DLHC010114662020",
+      "case_id": "DEL-2020-0234",
+      "year": 2020,
+      "n_sentences": 21,
+      "sheet": "14_DLHC010114662020"
+    },
+    {
+      "doc_id": "DLHC010272222023",
+      "case_id": "DEL-2023-0080",
+      "year": 2023,
+      "n_sentences": 48,
+      "sheet": "15_DLHC010272222023"
+    },
+    {
+      "doc_id": "DLHC010480432023",
+      "case_id": "DEL-2024-0333",
+      "year": 2024,
+      "n_sentences": 22,
+      "sheet": "16_DLHC010480432023"
+    },
+    {
+      "doc_id": "DLHC010125872020",
+      "case_id": "DEL-2020-0099",
+      "year": 2020,
+      "n_sentences": 22,
+      "sheet": "17_DLHC010125872020"
+    },
+    {
+      "doc_id": "DLHC010246192020",
+      "case_id": "DEL-2020-0044",
+      "year": 2020,
+      "n_sentences": 16,
+      "sheet": "18_DLHC010246192020"
+    },
+    {
+      "doc_id": "DLHC010211282020",
+      "case_id": "DEL-2020-0119",
+      "year": 2020,
+      "n_sentences": 216,
+      "sheet": "19_DLHC010211282020"
+    },
+    {
+      "doc_id": "DLHC010092112019",
+      "case_id": "DEL-2022-0098",
+      "year": 2022,
+      "n_sentences": 156,
+      "sheet": "20_DLHC010092112019"
+    },
+    {
+      "doc_id": "DLHC010308842023",
+      "case_id": "DEL-2023-0210",
+      "year": 2023,
+      "n_sentences": 54,
+      "sheet": "21_DLHC010308842023"
+    },
+    {
+      "doc_id": "DLHC010551582024",
+      "case_id": "DEL-2024-0196",
+      "year": 2024,
+      "n_sentences": 87,
+      "sheet": "22_DLHC010551582024"
+    },
+    {
+      "doc_id": "DLHC010766742024",
+      "case_id": "DEL-2024-0022",
+      "year": 2024,
+      "n_sentences": 47,
+      "sheet": "23_DLHC010766742024"
+    },
+    {
+      "doc_id": "DLHC010208262024",
+      "case_id": "DEL-2024-0125",
+      "year": 2024,
+      "n_sentences": 33,
+      "sheet": "24_DLHC010208262024"
+    },
+    {
+      "doc_id": "DLHC010199392022",
+      "case_id": "DEL-2022-0054",
+      "year": 2022,
+      "n_sentences": 111,
+      "sheet": "25_DLHC010199392022"
+    },
+    {
+      "doc_id": "DLHC010121292020",
+      "case_id": "DEL-2020-0365",
+      "year": 2020,
+      "n_sentences": 24,
+      "sheet": "26_DLHC010121292020"
+    },
+    {
+      "doc_id": "DLHC010021132023",
+      "case_id": "DEL-2023-0149",
+      "year": 2023,
+      "n_sentences": 90,
+      "sheet": "27_DLHC010021132023"
+    },
+    {
+      "doc_id": "DLHC010065112023",
+      "case_id": "DEL-2023-0076",
+      "year": 2023,
+      "n_sentences": 57,
+      "sheet": "28_DLHC010065112023"
+    },
+    {
+      "doc_id": "DLHC010470332023",
+      "case_id": "DEL-2024-0255",
+      "year": 2024,
+      "n_sentences": 19,
+      "sheet": "29_DLHC010470332023"
+    },
+    {
+      "doc_id": "DLHC010150242022",
+      "case_id": "DEL-2023-0299",
+      "year": 2023,
+      "n_sentences": 52,
+      "sheet": "30_DLHC010150242022"
+    },
+    {
+      "doc_id": "DLHC010033282024",
+      "case_id": "DEL-2024-0291",
+      "year": 2024,
+      "n_sentences": 26,
+      "sheet": "31_DLHC010033282024"
+    },
+    {
+      "doc_id": "DLHC010128632018",
+      "case_id": "DEL-2020-0230",
+      "year": 2020,
+      "n_sentences": 17,
+      "sheet": "32_DLHC010128632018"
+    },
+    {
+      "doc_id": "DLHC010592902023",
+      "case_id": "DEL-2024-0138",
+      "year": 2024,
+      "n_sentences": 28,
+      "sheet": "33_DLHC010592902023"
+    },
+    {
+      "doc_id": "DLHC010326812023",
+      "case_id": "DEL-2023-0130",
+      "year": 2023,
+      "n_sentences": 45,
+      "sheet": "34_DLHC010326812023"
+    },
+    {
+      "doc_id": "DLHC010464472019",
+      "case_id": "DEL-2020-0004",
+      "year": 2020,
+      "n_sentences": 88,
+      "sheet": "35_DLHC010464472019"
+    },
+    {
+      "doc_id": "DLHC010100832021",
+      "case_id": "DEL-2021-0008",
+      "year": 2021,
+      "n_sentences": 15,
+      "sheet": "36_DLHC010100832021"
+    },
+    {
+      "doc_id": "DLHC010304992021",
+      "case_id": "DEL-2021-0009",
+      "year": 2021,
+      "n_sentences": 65,
+      "sheet": "37_DLHC010304992021"
+    },
+    {
+      "doc_id": "DLHC010290152024",
+      "case_id": "DEL-2024-0166",
+      "year": 2024,
+      "n_sentences": 70,
+      "sheet": "38_DLHC010290152024"
+    },
+    {
+      "doc_id": "DLHC010400342022",
+      "case_id": "DEL-2023-0242",
+      "year": 2023,
+      "n_sentences": 41,
+      "sheet": "39_DLHC010400342022"
+    },
+    {
+      "doc_id": "DLHC010230722023",
+      "case_id": "DEL-2023-0245",
+      "year": 2023,
+      "n_sentences": 35,
+      "sheet": "40_DLHC010230722023"
+    }
+  ]
+}

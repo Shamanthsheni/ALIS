@@ -136,7 +136,7 @@ p = 0.185, so quote the direction and the mean error, not significance.
 1. **Segmenter and recital model are untested on Delhi**, which is half the
    corpus. 53.9% passes the recital screen vs 20% measured on annotated
    Karnataka/Kerala data. **Hand-labelling ~40 Delhi orders is the highest-value
-   next task.**
+   next task.** The batch is drawn and waiting to be labelled — see below.
 2. **Marker stats were measured on judgments, applied to case files.** A live
    FIR is a different document at a different stage. Transfer is assumed, not
    validated. Weakest link in the live-case path.
@@ -164,6 +164,20 @@ p = 0.185, so quote the direction and the mean error, not significance.
 ## Next tasks, in order
 
 1. Label ~40 Delhi orders for cut point and recital; re-measure per court.
+   **In progress.** `data/labelled/delhi_cutpoints_batch.xlsx` holds 40 Delhi
+   orders drawn with seed 0 from the 1,316 with >= 7 sentences (99.2% of
+   Delhi), one sheet each, 0-based numbering matching `cuts.json`.
+   `scripts/make_delhi_labelling_batch.py` regenerates it and
+   `scripts/score_delhi_labels.py` scores the filled-in copy per court.
+
+   The workbook is **blind on purpose**: no prediction, score or cut point
+   appears in it, and the generator never imports the models. Do not add a
+   prediction column, do not pre-fill a cell, and do not quote the model's
+   pass rate on this sample to the annotator before the labels are in — a
+   label elicited next to a prediction measures agreement with the
+   prediction. The scorer prints Delhi as held-out and Kerala/Karnataka
+   under `evaluate.py`'s grouped CV, because the shipped models were trained
+   on those two courts and their in-sample figures are not a comparator.
 2. Validate marker transfer from judgments to case-file documents.
 3. Draft the Q2 paper: corpus + stratification finding + segmenter.
 4. Expert review of the ingredient schema and marker set, when an advocate is

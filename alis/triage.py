@@ -8,10 +8,12 @@ documents that contain no facts to analyse.
 
 This classifier scores that property from the opening of the order.
 A lexical heuristic over allegation verbs, amounts and party mentions
-reaches ROC-AUC 0.616; the supervised model reaches 0.901 on the same
-labels (n=150, 30 positive, 5-fold out-of-fold). This docstring read
-0.858 for a while, which matched nothing: scripts/evaluate.py is the
-source of truth and docs/ARCHITECTURE.md already carried 0.901.
+reaches ROC-AUC 0.683 (95% CI 0.573-0.783); the supervised model reaches
+0.901 (0.844-0.951) on the same labels (n=150, 30 positive, 5-fold
+out-of-fold). Both now come from scripts/evaluate.py, which is the source
+of truth: this docstring read 0.858 for the model and 0.616 for the
+heuristic, and neither could be regenerated. See docs/ARCHITECTURE.md §3
+for what happened to 0.616.
 """
 from __future__ import annotations
 import pathlib, joblib

@@ -6,7 +6,7 @@ Reproduces the segmentation comparison, the recital-detection comparison
 and the inter-annotator agreement. Nothing in the write-up should be
 quoted from anywhere but this script's output.
 """
-import json, pathlib, sys
+import json, pathlib, re, sys
 import numpy as np, pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -26,6 +26,56 @@ def rule(p):          # changepoint decoder
     return int(np.argmax([l1p[:k].sum() + lp[k:].sum() for k in range(len(p) + 1)]))
 
 def section(t): print(f"\n{'='*64}\n{t}\n{'='*64}")
+
+
+# ------------------------------------------- recital heuristic baseline
+#
+# docs/ARCHITECTURE.md described this baseline as "a lexical heuristic over
+# allegation verbs, monetary amounts and party mentions" scoring ROC-AUC
+# 0.616, but no script computed it and the definition was never recorded,
+# so the figure could not be regenerated like every other number here.
+#
+# The definition below is a reconstruction from that sentence: count the
+# matches of the three families named, and sum them. It does NOT reproduce
+# 0.616 (see the measured value in section 3). Eight readings of the same
+# sentence were tried and they span 0.500 to 0.688, with 0.616 inside that
+# range but matched by none, so 0.616 is best treated as lost rather than
+# confirmed or refuted. Do not tune these patterns to recover it -- a
+# baseline fitted to a remembered number measures nothing.
+#
+# What the baseline is for survives the uncertainty: it shows that the
+# recital property is not reducible to a marker list, and the gap to the
+# supervised model is large under every reading tried.
+HEURISTIC_PATTERNS = {
+    "allegation verbs": r"cheat|induc|dishonest|misrepresent|defraud|fraudulent"
+                        r"|siphon|misappropriat|forg|allege",
+    "monetary amounts": r"(?:Rs\.?|INR|₹)\s*[\d,]+|\b\d+(?:,\d+)+\b|\blakh|\bcrore",
+    "party mentions":   r"complainant|accused|petitioner|respondent|de\s*facto",
+}
+
+
+def heuristic_recital_score(previews) -> np.ndarray:
+    """Total lexical hits across the three families, one score per preview."""
+    s = pd.Series(list(previews)).astype(str)
+    return sum(s.str.count(p, flags=re.I).values.astype(float)
+               for p in HEURISTIC_PATTERNS.values())
+
+
+def auc_ci(y, s, n_boot: int = 2000, seed: int = 0) -> tuple[float, float]:
+    """Stratified bootstrap CI for ROC-AUC. House style: figures carry one.
+
+    n=150 with 30 positives is small enough that the point estimate alone
+    invites over-reading, which is the whole reason this interval is here.
+    """
+    y, s = np.asarray(y), np.asarray(s)
+    pos, neg = np.flatnonzero(y == 1), np.flatnonzero(y == 0)
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n_boot):
+        idx = np.concatenate([rng.choice(pos, len(pos), replace=True),
+                              rng.choice(neg, len(neg), replace=True)])
+        out.append(roc_auc_score(y[idx], s[idx]))
+    return tuple(np.percentile(out, [2.5, 97.5]))
 
 # ---------------------------------------------------------------- segmentation
 section("1. REASONING-BOUNDARY DETECTION")
@@ -88,8 +138,18 @@ for tr, te in StratifiedKFold(5, shuffle=True, random_state=0).split(tri, y):
     m = LogisticRegression(max_iter=3000, C=1.0, class_weight="balanced").fit(
         v.fit_transform(tri["preview"].iloc[tr]), y[tr])
     oof[te] = m.predict_proba(v.transform(tri["preview"].iloc[te]))[:, 1]
-print(f"orders {len(tri)}, positive {y.sum()} ({y.mean():.0%})")
-print(f"model   ROC-AUC {roc_auc_score(y, oof):.3f}   average precision {average_precision_score(y, oof):.3f}")
+print(f"orders {len(tri)}, positive {y.sum()} ({y.mean():.0%})\n")
+hs = heuristic_recital_score(tri["preview"])
+hlo, hhi = auc_ci(y, hs)
+mlo, mhi = auc_ci(y, oof)
+print(f"{'method':<20}{'ROC-AUC':>9}{'95% CI':>16}{'avg precision':>15}")
+print(f"{'lexical heuristic':<20}{roc_auc_score(y, hs):>9.3f}"
+      f"{f'{hlo:.3f}-{hhi:.3f}':>16}{average_precision_score(y, hs):>15.3f}")
+print(f"{'model':<20}{roc_auc_score(y, oof):>9.3f}"
+      f"{f'{mlo:.3f}-{mhi:.3f}':>16}{average_precision_score(y, oof):>15.3f}")
+print(f"\nheuristic families: {', '.join(HEURISTIC_PATTERNS)}")
+print("The heuristic definition is a reconstruction; docs/ARCHITECTURE.md")
+print("once recorded 0.616 for it from a definition that was not preserved.")
 print(f"\nby court:")
 for c, g in tri.assign(score=oof).groupby("court"):
     print(f"  {c:<10} n={len(g):>3}  recites {g.label.mean():.0%}")

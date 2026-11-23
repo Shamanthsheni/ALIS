@@ -1,9 +1,14 @@
-# Byte-exact round-trips. The point of this repository is that a patch can be
-# reverted and leave the tree as it was, so git does no line-ending
-# translation; run.sh must stay LF or it will not execute on Linux.
-* -text
-*.sh text eol=lf
+# Text is stored and checked out LF, whatever the editor on this machine
+# writes. The alternative (-text, store bytes as-is) was tried first and was
+# wrong: Python's write_text on Windows emits CRLF, so one doc-fixing script
+# turned a 16-line edit into a 354-line diff, and `git add --renormalize`
+# wanted to rewrite all 2,692 judgment files for line endings alone. A
+# repository kept so that patches can be reverted and read is worth more than
+# byte-identical checkouts.
+* text=auto eol=lf
+*.ps1 text eol=crlf
 *.joblib binary
 *.npy binary
 *.parquet binary
 *.pdf binary
+*.xlsx binary
