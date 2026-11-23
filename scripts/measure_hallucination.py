@@ -62,6 +62,11 @@ def main() -> None:
     ap.add_argument("--backend", default=None,
                     help="overrides ALIS_BACKEND for this run")
     ap.add_argument("--model", default=None, help="overrides ALIS_MODEL")
+    ap.add_argument("--out", default=None,
+                    help="where to write the result; default is "
+                         "data/corpus/hallucination.json. Pass it when "
+                         "comparing models, so the second run does not "
+                         "overwrite the first.")
     args = ap.parse_args()
 
     import os
@@ -82,6 +87,7 @@ def main() -> None:
     extractor = IngredientExtractor(model)
     verifier = GroundingVerifier()
     cases = load_cases(args.n, args.seed)
+    out_path = pathlib.Path(args.out) if args.out else OUT
     print(f"model: {name} / {os.environ.get('ALIS_MODEL', 'default')}")
     print(f"cases: {len(cases)}\n")
 
@@ -200,8 +206,8 @@ def main() -> None:
                 "withheld": sum(1 for r in bad if r["ingredient"] == k)}
             for k in INGREDIENTS},
         "rows": rows,
-    }, open(OUT, "w"), indent=2)
-    print(f"\nwritten to {OUT.relative_to(ROOT)}")
+    }, open(out_path, "w"), indent=2)
+    print(f"\nwritten to {out_path}")
     print("\nNote: this measures ungrounded assertion, not legal correctness. "
           "A verified citation means the finding is traceable to the record, "
           "not that the legal judgement is right.")

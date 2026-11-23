@@ -151,6 +151,33 @@ Nothing here says which window retrieves *better* — there is no retrieval
 ground truth (gap 3). Settling that needs a relevance-labelled sample, and
 that is the measurement to run before touching this constant.
 
+**There are three sentence caps on the live paths, not one, and they are
+silent.** Measured by `python scripts/ablate_livecase_cap.py`; no default has
+been changed.
+
+- `alis/pipeline.py:117` cuts at **80** in `analyse_text`, which serves
+  `POST /api/analyse/text` — the paste-text path. The cut happens *before*
+  segmentation, so a boundary past sentence 80 cannot be found at all.
+- `alis/ingest.py:389` has **no cap**. An uploaded FIR, complaint or
+  chargesheet is ingested whole, so markers and retrieval see all of it.
+- `alis/livecase.py:369` numbers only `texts[:120]` into the model-points
+  prompt. This is the only cap on the case-file path, and it affects the
+  drafted points alone.
+
+So the 80 is *not* "what a lawyer's own case file hits" — that was the
+assumption going in, and it is wrong. Proxying document length by the 2,692
+corpus judgments: median 29 sentences, p90 98, max 1,504; **14% exceed 80**
+(Delhi 19%, Karnataka 13%, Kerala 5%) and **8% exceed 120** (Delhi 10%). Of
+the documents that exceed 80, the median loses 38% of its sentences and the
+worst 95%. The specimen case file is 39 sentences and fits both, so the demo
+never shows this.
+
+Neither cap tells the user it fired. That sits badly with the abstention rule
+above: a prefix analysis presented as a whole-document analysis is a silent
+guess. Raising the caps is a separate question from announcing them, and the
+proxy is weak — a live FIR is not a judgment (gap 2), and a chargesheet with
+annexures is longer again.
+
 ## Honest gaps (do not paper over these)
 
 1. **Segmenter and recital model are untested on Delhi**, which is half the
