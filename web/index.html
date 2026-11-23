@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALIS — court preparation for cheating cases</title>
+<style>
+:root{--bg:#faf9f7;--pa:#fff;--fg:#1f1e1d;--mut:#6b6a66;--fai:#b9b7b1;--line:#e5e3de;
+--ac:#185fa5;--acb:#e6f1fb;--ok:#0f6e56;--okb:#e1f5ee;--no:#a32d2d;--nob:#fcebeb;--wa:#854f0b;--wab:#faeeda}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--pa);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font:500 17px/1.3 inherit;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:13px}
+main{display:grid;grid-template-columns:300px 1fr 330px;gap:0;height:calc(100vh - 56px)}
+aside,#panel,#right{overflow-y:auto;height:100%}
+aside{border-right:1px solid var(--line);background:var(--pa)}
+#right{border-left:1px solid var(--line);background:var(--pa);padding:18px}
+#panel{padding:22px 26px}
+#q{width:100%;border:0;border-bottom:1px solid var(--line);padding:13px 16px;font:inherit;background:transparent;outline:none}
+#q:focus{border-color:var(--ac)}
+.ci{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 16px;cursor:pointer;font:inherit}
+.ci:hover{background:var(--bg)} .ci.on{background:var(--acb)}
+.ct{display:block;font-size:13px;line-height:1.4;margin-bottom:2px}
+.cm{display:block;font-size:11.5px;color:var(--mut)}
+h2{font:500 20px/1.35 inherit;margin:0 0 10px;letter-spacing:-.01em}
+.row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.pill{font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.pill.ok{background:var(--okb);border-color:#9fe1cb;color:var(--ok)}
+.pill.warn{background:var(--wab);border-color:#fac775;color:var(--wa)}
+#text{background:var(--pa);border:1px solid var(--line);border-radius:10px;padding:8px 18px 14px;max-height:46vh;overflow-y:auto}
+.s{margin:0;padding:5px 0 5px 34px;position:relative;font-size:14px}
+.s b{position:absolute;left:0;top:5px;width:26px;text-align:right;color:var(--fai);font-weight:400;font-size:11px}
+.s.re{color:var(--fai)} .s.hl{background:var(--acb);border-radius:5px}
+.cutline{display:flex;align-items:center;gap:10px;margin:9px 0;color:var(--wa);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.cutline:before,.cutline:after{content:"";flex:1;height:1px;background:#fac775}
+.cutline span{white-space:nowrap}
+button.go{margin:18px 0 6px;border:0;background:var(--ac);color:#fff;padding:10px 20px;border-radius:7px;font:inherit;cursor:pointer}
+button.go:hover{background:#0c447c}
+h3{font:500 14px/1.4 inherit;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.ing{border:1px solid var(--line);border-left:3px solid var(--fai);border-radius:0 9px 9px 0;padding:11px 14px;margin-bottom:9px;background:var(--pa)}
+.ing.yes{border-left-color:var(--ok)} .ing.no{border-left-color:var(--no)} .ing.unk{border-left-color:var(--fai)}
+.ih{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.lab{font-size:13.5px} .val{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.ing.yes .val{color:var(--ok)} .ing.no .val{color:var(--no)}
+.why{font-size:12.5px;color:var(--mut);margin-top:3px}
+.ev{margin-top:9px;font-size:13px;background:var(--bg);border-radius:7px;padding:9px 11px;cursor:pointer}
+.ev:hover{background:var(--acb)}
+.ev.nf{cursor:default;background:var(--nob)} .ev.nf:hover{background:var(--nob)}
+.tag{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ok);margin-bottom:4px}
+.tag.bad{color:var(--no)}
+.gs{margin-top:14px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:11px}
+.note{color:var(--mut);font-size:13.5px;padding:10px 0}.note.bad{color:var(--no)}
+.sc{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 11px;margin-bottom:7px;cursor:pointer;font:inherit}
+.sc:hover{border-color:var(--ac);background:var(--acb)}
+.st{display:block;font-size:12.5px;line-height:1.4} .sm{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+/* tabs */
+.tabs{margin-left:auto;display:flex;gap:6px}
+.tab{border:1px solid var(--line);background:var(--bg);color:var(--mut);padding:6px 13px;border-radius:7px;font:inherit;font-size:13px;cursor:pointer}
+.tab:hover{border-color:var(--ac)} .tab.on{background:var(--acb);border-color:#9cc4e8;color:var(--ac)}
+/* live case */
+#view-live{display:grid;grid-template-columns:300px 1fr 330px;height:calc(100vh - 56px)}
+#livepanel{padding:22px 26px;overflow-y:auto;height:100%}
+#liveright{border-left:1px solid var(--line);background:var(--pa);padding:18px;overflow-y:auto;height:100%}
+aside.pad{padding:18px;border-right:1px solid var(--line);background:var(--pa);overflow-y:auto;height:100%}
+.hint{font-size:12.5px;color:var(--mut);margin:6px 0 12px}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:9px;padding:20px 14px;text-align:center;font-size:13px;color:var(--mut);cursor:pointer;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--ac);background:var(--acb);color:var(--ac)}
+#picked{margin:10px 0 0}
+.fitem{font-size:12px;color:var(--mut);padding:3px 0;border-bottom:1px solid var(--line)}
+button.go.alt{background:var(--pa);color:var(--ac);border:1px solid var(--line);margin:4px 0}
+button.go.alt:hover{background:var(--acb);border-color:var(--ac)}
+button.go:disabled{background:var(--fai);cursor:not-allowed}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+/* stratum banner */
+.stratum{border-radius:9px;padding:13px 15px;margin-bottom:16px;font-size:13.5px;border:1px solid}
+.stratum.merits{background:var(--wab);border-color:#fac775;color:#6b3f08}
+.stratum.settlement{background:var(--okb);border-color:#9fe1cb;color:#0b5844}
+.stratum b{font-size:15px}
+/* two-column arguments */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.arg{border:1px solid var(--line);border-left:3px solid var(--fai);border-radius:0 9px 9px 0;padding:10px 13px;margin-bottom:8px;background:var(--pa)}
+.arg.def{border-left-color:var(--ac)} .arg.pros{border-left-color:var(--no)}
+.ap{font-size:13.5px;line-height:1.5}
+.ac{display:inline-block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ac);background:var(--acb);border-radius:4px;padding:1px 6px;margin-top:6px}
+.arg.pros .ac{color:var(--no);background:var(--nob)}
+.ad{font-size:12px;color:var(--mut);margin-top:6px}
+.aq{font-size:12px;background:var(--bg);border-radius:6px;padding:7px 9px;margin-top:7px;color:var(--fg)}
+.basis{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--fai);float:right}
+/* rate box */
+.rate{display:flex;gap:16px;align-items:baseline;background:var(--pa);border:1px solid var(--line);border-radius:9px;padding:14px 16px;margin-bottom:10px}
+.rate .big{font-size:30px;font-weight:500;letter-spacing:-.02em}
+.rate .of{font-size:12.5px;color:var(--mut)}
+.warnbox{background:var(--wab);border:1px solid #fac775;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#6b3f08;margin-bottom:10px}
+.gap{border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:7px;font-size:13px;background:var(--pa)}
+@media(max-width:1000px){main,#view-live{grid-template-columns:1fr;height:auto}aside,aside.pad,#right,#liveright{border:0;border-top:1px solid var(--line);height:auto}}
+</style></head><body>
+<header>
+  <h1>ALIS</h1>
+  <span class="sub">Court preparation for cheating cases &mdash; every point traced to a page of the record</span>
+  <nav class="tabs">
+    <button class="tab on" data-view="live">Prepare a live case</button>
+    <button class="tab" data-view="decided">Browse decided orders</button>
+  </nav>
+</header>
+
+<!-- ─────────────────────────── live case ─────────────────────────── -->
+<main id="view-live">
+  <aside class="pad">
+    <h3 style="margin-top:0">Your case file</h3>
+    <p class="hint">FIR, complaint, chargesheet, statements. PDF, scans, photographs or text. Scanned pages are read by OCR and flagged as such.</p>
+    <label class="drop" id="drop">
+      <input type="file" id="pick" multiple hidden
+             accept=".pdf,.txt,.md,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp">
+      <span id="droptext">Choose files, or drag them here</span>
+    </label>
+    <div id="picked"></div>
+    <button class="go" id="run" disabled>Analyse the case file</button>
+    <p class="hint">Uploads are analysed in memory and deleted when the request ends. Nothing is stored.</p>
+    <hr>
+    <p class="hint">No file to hand? Load the shipped specimen &mdash; fictional documents built for demonstration.</p>
+    <button class="go alt" id="demo">Load specimen case</button>
+    <button class="go alt" id="demoscan">Load specimen (scanned)</button>
+  </aside>
+
+  <section id="livepanel">
+    <div id="livehead" class="note">Load a case file to begin. Nothing here is a prediction: every number is a count of comparable cases, and every point names the page it comes from.</div>
+    <div id="liveout"></div>
+  </section>
+
+  <div id="liveright">
+    <h3 style="margin-top:0">Comparable cases</h3>
+    <div id="livesim"><p class="hint">Retrieved by fact pattern once a case file is loaded.</p></div>
+    <h3>What this does and does not do</h3>
+    <p class="hint">Markers are read from your own documents and matched against outcomes measured over 2,692 High Court judgments. Rates are counts of comparable cases, not predictions, and each is shown with how many cases it rests on. Where a feature has not been measured, the tool says so rather than implying evidence.</p>
+    <p class="hint">A quashing petition that mentions settlement succeeded in 88.1% of 1,766 labelled cases; a contested one in 47.8% of 548. Which of those your case belongs to matters more than any other single factor, so it is detected and named.</p>
+  </div>
+</main>
+
+<!-- ───────────────────────── decided orders ──────────────────────── -->
+<main id="view-decided" hidden>
+  <aside><input id="q" placeholder="Search indexed quashing petitions…" autocomplete="off"><div id="list"></div></aside>
+  <section id="panel">
+    <div id="meta"></div>
+    <div id="text"></div>
+    <button class="go" id="go">Analyse ingredients</button>
+    <div id="out"></div>
+  </section>
+  <div id="right"><h3 style="margin-top:0">Similar fact patterns</h3><div id="sim"></div>
+    <h3>How this works</h3>
+    <p class="hint">A trained classifier finds where the court&rsquo;s reasoning begins and removes it, so the analysis sees only the allegations. A second classifier scores whether the order recites facts at all. A language model then judges the five statutory ingredients, and must cite a sentence for each &mdash; which is checked against the text before it is shown.</p>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+<script src="/static/live.js"></script>
+</body></html>

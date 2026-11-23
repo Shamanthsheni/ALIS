@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alis"
+version = "2.0.0"
+description = "Court preparation for cheating cases in Indian High Court quashing petitions"
+requires-python = ">=3.10"
+# Everything needed to serve the API, ingest a case file and run the
+# live-case analysis. Deliberately free of heavy or platform-specific
+# packages: no torch, and no external binaries.
+dependencies = [
+  "numpy>=1.26", "pandas>=2.1",
+  # Pickled estimators are NOT portable across scikit-learn versions: the
+  # attribute predict_proba reads was removed between 1.7 and 1.9, so a
+  # model fitted on one raises on the other. The version is left open
+  # deliberately and models/ is regenerated locally by run.ps1 / run.sh.
+  "scikit-learn>=1.4",
+  "scipy>=1.11", "joblib>=1.3",
+  "fastapi>=0.110", "uvicorn[standard]>=0.29", "pydantic>=2.6",
+  "python-multipart>=0.0.9",   # file uploads; FastAPI needs it for Form data
+  "pypdf>=4.0",                # pure-Python PDF text, no poppler needed
+  "pyarrow>=15.0",             # corpus.parquet
+]
+
+[project.optional-dependencies]
+# OCR of scanned pages. Also needs the Tesseract binary installed and on
+# PATH; without it ALIS still reads born-digital PDFs and says plainly
+# which pages it could not read.
+ocr = ["pytesseract>=0.3.10", "pillow>=10.0", "pdf2image>=1.17"]
+# InLegalBERT retrieval. Optional: a TF-IDF index over the same facts
+# spans ships with the repo and is used when torch is absent. The two were
+# compared and InLegalBERT gave no significant gain (p = 0.54-0.64).
+encoder = ["torch>=2.0", "transformers>=4.40"]
+train = ["openpyxl>=3.1", "statsmodels>=0.14", "reportlab>=4.0"]
+dev = ["pytest>=8.0", "statsmodels>=0.14", "reportlab>=4.0"]
+
+[tool.setuptools.packages.find]
+include = ["alis*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,19 @@
+{
+  "corpus_total": 2692,
+  "labelled": 2314,
+  "retrieval_indexed": 1452,
+  "by_court": {
+    "Delhi": 1326,
+    "Kerala": 832,
+    "Karnataka": 534
+  },
+  "allow_rate_court_recorded": {
+    "Karnataka": 0.4866,
+    "Kerala": 0.8298
+  },
+  "allow_rate_all_labelled": {
+    "Delhi": 0.8655,
+    "Karnataka": 0.5043,
+    "Kerala": 0.8412
+  }
+}

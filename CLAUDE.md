@@ -1,0 +1,170 @@
+# ALIS — working notes for Claude Code
+
+Read this before changing anything. It records decisions that were made for
+measured reasons, and several that were made *after* a wrong result exposed a
+bug. Re-deriving them from scratch tends to reintroduce the bugs.
+
+Project: M.Tech dissertation, exhibition demo, then a Q2 journal paper.
+Author: Shamanth S.
+
+## What this is
+
+Court preparation for cheating cases (BNS 318 / IPC 420) in Indian High Court
+quashing petitions. A lawyer loads the file they hold — FIR, complaint,
+chargesheet, often scanned — and ALIS reports which stratum the case is in, how
+comparable cases went, what each side will argue, and what the record lacks.
+
+The project's claim to novelty is **not** the product; comparable commercial
+tools exist (CaseBreak, AI.Law, CaseMine, Lexis). The contributions are the
+labelled corpus, the measurements, and the refusal discipline. Keep that
+framing in the paper.
+
+## Run it
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m uvicorn api.main:app --port 8000
+pytest                                  # 120 tests, all must pass
+```
+
+Default install needs no external binaries and no torch. See `INSTALL.md`.
+
+## Rebuild order (matters)
+
+```
+scripts/train_models.py        # segmenter + recital model, from data/labelled/
+scripts/build_corpus_index.py  # cases.json, embeddings, TF-IDF index
+scripts/measure_markers.py     # marker/outcome stats -> marker_stats.json
+scripts/make_specimen_case.py  # demo fixtures (needs .[train])
+scripts/evaluate.py            # regenerates every number quoted in docs
+```
+
+`evaluate.py` is the source of truth for reported figures. If a number in the
+README and a number from `evaluate.py` disagree, the script is right.
+
+## The numbers, as measured
+
+| Thing | Value |
+|---|---|
+| Corpus | 2,692 judgments; Delhi 1,326, Kerala 832, Karnataka 534; 2020–2024 |
+| Outcome labels | 2,314 (1,061 court-recorded, 1,253 rule-derived), 378 unlabelled |
+| Outcome rule | 88.3% accuracy; **98.2% precision when it commits**, abstains 10.1% |
+| Segmenter | 29-31/77 exact (version-dependent, see below), mean error 1.8, p < 0.0001 |
+| Human ceiling | Cohen's κ = 0.924, 13/20 exact |
+| Recital model | ROC-AUC 0.901 |
+| Settlement stratum | n=1,766 (76%), **88.1%** quashed |
+| Merits stratum | n=548 (24%), **47.8%** quashed |
+| Retrieval index | 1,452 cases (53.9% of corpus recite allegations) |
+
+Always quote precision together with its abstention rate. Quoting 98.2% alone
+is the exact mistake that was caught and corrected once already.
+
+## Reported figures are environment-dependent
+
+`scripts/evaluate.py` retrains in-process, and scikit-learn's
+`LogisticRegression` does not fit identically across versions. Measured:
+**31/77 exact under scikit-learn 1.9.1, 29/77 under 1.7.2.** Everything else
+reproduces exactly (mean error 1.8, Wilcoxon p < 0.0001, kappa 0.924,
+recital ROC-AUC 0.901), and no conclusion changes -- both are far above the
+midpoint baseline of 8/77.
+
+**Quote the number that reproduces on the machine you will defend, and state
+the scikit-learn version next to it.** Do not copy a figure between machines.
+
+Pickled estimators are not portable either. `multi_class` was removed from
+`LogisticRegression` between these versions while the older `predict_proba`
+still reads it, so a model fitted on 1.9.1 unpickles cleanly under 1.7.2 and
+then raises. That shipped once and made `POST /api/analyse/text` return 500
+while all 110 tests passed, because every other path reads precomputed
+values out of `cases.json` and never calls an estimator. `run.ps1` and
+`run.sh` now regenerate `models/` on install, `alis/artifacts.py` checks the
+stamp at load and probes `predict_proba` before use, and
+`tests/test_models_live.py` calls every estimator through every live entry
+point. Do not remove that test file; it is the only thing that exercises the
+models.
+
+## Decisions that must not be silently reversed
+
+**Stratify before reporting any rate.** The pooled 78.5% is 76% settlement
+cases. Doctrinal markers *invert* when you pool: civil-dispute reads −8.1%
+pooled and **+14.4%** in the merits stratum. Any analysis that does not split
+on settlement will produce backwards conclusions.
+
+**Negation-aware marker matching** (`alis/markers.py`). Indian judgments state
+absence in the words used for presence — "has no criminal antecedents". 89 of
+117 antecedent mentions were negated; counting naively made antecedents appear
+to favour quashing by +17.9 points. Do not replace `Marker.hits()` with a plain
+`str.contains`.
+
+**Circular markers are measured but never scored.** Settlement, no-objection,
+amount-repaid, disputed-questions all track how the order is *written* rather
+than the case's merits. They are reported with that caveat and excluded from
+`scoreable_in_merits`.
+
+**Argument side follows the measured direction, not doctrine.** Where a
+significant non-circular marker contradicts its doctrinal prior, the point moves
+to the side the data supports and the contradiction is printed. An earlier
+version assigned by doctrine and attached the measured figure, producing
+prosecution arguments whose own statistics favoured the defence.
+`test_an_arguments_direction_agrees_with_its_own_statistics` guards this.
+
+**Never display raw cosine as a similarity percentage.** Pairwise similarity in
+this corpus averages 0.942 (sd 0.023), so 0.986 is ~2 sd above a random pair,
+not "98.6% similar". Report `similarity_percentile`.
+
+**Abstain rather than guess.** No base rate under 20 labelled comparables
+without the unreliable flag; unknown is reported as unknown, never as zero; a
+model-drafted point whose citation fails verification is discarded, not
+softened. This is the project's central claim — do not add a code path that
+emits an uncited assertion.
+
+**`train_models.py` must stay side-effect free on import.** It once built the
+corpus at module level, and `evaluate.py` importing its helpers silently
+overwrote `cases.json` with an old 129-case file. Shared helpers live in
+`alis/features.py`.
+
+**Position features were tested and removed** — they cost four to five exact
+matches of 77 (29 → 25 under scikit-learn 1.7.2, 31 → 26 under 1.9.1) and
+worsen mean error 1.8 → 2.4. Do not re-add them without re-running the
+ablation: `python scripts/ablate_position.py`. The loss holds for raw sentence
+index, relative position alone and a rescaled index, so it is not a
+feature-scaling artefact; the per-document Wilcoxon over 77 documents is
+p = 0.185, so quote the direction and the mean error, not significance.
+
+## Honest gaps (do not paper over these)
+
+1. **Segmenter and recital model are untested on Delhi**, which is half the
+   corpus. 53.9% passes the recital screen vs 20% measured on annotated
+   Karnataka/Kerala data. **Hand-labelling ~40 Delhi orders is the highest-value
+   next task.**
+2. **Marker stats were measured on judgments, applied to case files.** A live
+   FIR is a different document at a different stage. Transfer is assumed, not
+   validated. Weakest link in the live-case path.
+3. **Extraction quality is unevaluated** — no gold standard for the five
+   ingredients. Grounding proves traceability, not correctness.
+4. **No lawyer has validated anything.** Schema, markers, doctrinal priors are
+   the author's reading. An earlier "advocate review" in the project history was
+   actually Claude-generated and was retracted; do not cite it.
+5. **`documentary_evidence` contradicts doctrine** (+13.0%, favours quashing)
+   and is not explained. Stated on the argument's face rather than suppressed.
+6. Delhi outcome labels are entirely rule-derived; 1 Karnataka bench of 3;
+   Kerala/Karnataka 2021–24 are 900/year samples, not censuses.
+
+## House style
+
+- Every reported figure carries its denominator and, where relevant, its CI.
+- Negative results are reported, not buried: InLegalBERT gave no significant
+  gain over TF-IDF (p = 0.54–0.64); a TF-IDF classifier did not beat the
+  dispositive-language rule (87.4% vs 88.3%, p = 0.602).
+- Comments explain *why*, especially where a choice was forced by a wrong
+  result. Those comments are the paper's methods section in draft.
+- Tests encode invariants, not implementation. When a test fails, decide which
+  is wrong before changing either.
+
+## Next tasks, in order
+
+1. Label ~40 Delhi orders for cut point and recital; re-measure per court.
+2. Validate marker transfer from judgments to case-file documents.
+3. Draft the Q2 paper: corpus + stratification finding + segmenter.
+4. Expert review of the ingredient schema and marker set, when an advocate is
+   available.
