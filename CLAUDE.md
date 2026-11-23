@@ -131,6 +131,23 @@ index, relative position alone and a rescaled index, so it is not a
 feature-scaling artefact; the per-document Wilcoxon over 77 documents is
 p = 0.185, so quote the direction and the mean error, not significance.
 
+**The retrieval encoder's 256-token window was tested against 512 and kept.**
+`alis/embedder.py` sets `MAX_TOKENS = 256`; InLegalBERT allows 512, and 88% of
+the 1,452 facts spans are longer than 256 tokens (median span 514), so the
+encoder reads about half of the median case's facts. Raising it is not an
+improvement. Measured: 1.45x embedding time (247.5s → 358.8s), the nearest
+neighbour changes for **70%** of cases and 14% share no neighbour with their
+old list, and the background similarity distribution gets *less*
+discriminating — mean 0.942 → 0.951 with sd unchanged at 0.023 → 0.024, so
+0.986 falls from 1.9 sd above a random pair to 1.5 sd and the rule above about
+never displaying raw cosine gets harder to defend, not easier. The hypothesis
+was that a short window sees mostly shared preamble; more text instead brings
+more shared legal vocabulary. Re-run with
+`python scripts/ablate_maxtokens.py`, whose docstring holds the full figures.
+Nothing here says which window retrieves *better* — there is no retrieval
+ground truth (gap 3). Settling that needs a relevance-labelled sample, and
+that is the measurement to run before touching this constant.
+
 ## Honest gaps (do not paper over these)
 
 1. **Segmenter and recital model are untested on Delhi**, which is half the
