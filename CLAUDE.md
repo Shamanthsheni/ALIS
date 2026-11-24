@@ -178,6 +178,39 @@ guess. Raising the caps is a separate question from announcing them, and the
 proxy is weak — a live FIR is not a judgment (gap 2), and a chargesheet with
 annexures is longer again.
 
+**A smaller model does not fabricate citations more often — it abstains
+more.** Measured on the same 100 cases (seed 11) with the same prompt, via
+`scripts/measure_hallucination.py`; compared by
+`python scripts/compare_hallucination_models.py`.
+
+| | findings | asserted | withheld | rate | 95% CI |
+|---|---|---|---|---|---|
+| llama3.1:8b | 500 | 244 | 66 | **27.0%** | [21.9%, 32.9%] |
+| llama3.2:3b | 500 | 134 | 33 | **24.6%** | [18.1%, 32.6%] |
+
+Difference +2.4 points, 95% CI [−6.8%, +11.6%], Fisher exact p = 0.627 — **no
+detectable difference** on this n. Say that, not "the same".
+
+The trap is the per-finding rate: bad assertions fall from 13.2% to 6.6% of
+all findings, which looks like the small model being safer. It is not. The 3b
+asserts 134 times where the 8b asserts 244, and answers `unclear` 41% of the
+time against 22%. The drop is reticence, not better citation.
+
+Where the 3b is worse is structure. It produced two failure modes the 8b
+never produced once in 244 assertions — one assertion with no citation, one
+citing a sentence that does not exist — and it broke the output contract 25
+times, emitting a bare string where the schema wants an object. That is
+well-formed JSON with the right keys and the wrong shape, so it is not a
+parse failure; it used to crash the scorer, which now coerces and counts it.
+Only 1 of those 25 was a positive assertion, so it barely moves this
+measurement, but it will matter anywhere a value is read without a type
+check.
+
+Roughly a quarter of what *both* models assert is withheld. **The verifier's
+value does not depend on model size**, which is the result worth putting in
+the paper. It says nothing about legal correctness (gap 3): a withheld
+finding is one whose citation does not hold up, not one whose law is wrong.
+
 ## Honest gaps (do not paper over these)
 
 1. **Segmenter and recital model are untested on Delhi**, which is half the

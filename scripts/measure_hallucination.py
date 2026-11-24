@@ -93,6 +93,15 @@ def main() -> None:
 
     rows: list[dict] = []
     parse_failures = 0
+    #: Ingredient entries that came back as something other than an object.
+    #: llama3.2:3b intermittently emits  "deception": "present"  instead of
+    #: {"value": "present", "sentence": n, "quote": "..."} -- well-formed
+    #: JSON with the right keys and the wrong shape, so _parse succeeds and
+    #: this is not a parse failure. It used to crash the scorer on
+    #: item.get("value"). Coerced below rather than dropped, because a bare
+    #: string IS an assertion, just one with no citation attached, and
+    #: silently discarding it would flatter the model that produced it.
+    schema_deviations = 0
     t0 = time.time()
 
     for i, c in enumerate(cases, 1):
@@ -108,6 +117,11 @@ def main() -> None:
 
         for key, spec in INGREDIENTS.items():
             item = data.get(key) or {}
+            if not isinstance(item, dict):
+                # A bare value, e.g. "deception": "present". Keep the
+                # assertion, record that no citation came with it.
+                item = {"value": item}
+                schema_deviations += 1
             value = str(item.get("value", "unclear")).strip().lower()
             if value not in spec["values"]:
                 value = "unclear"
@@ -141,6 +155,8 @@ def main() -> None:
     print(f"findings produced            {len(rows)}  "
           f"over {len(set(r['case_id'] for r in rows))} cases")
     print(f"parse failures               {parse_failures}")
+    print(f"non-object ingredient entries{schema_deviations:>6}"
+          f"  (valid JSON, wrong shape; counted as uncited assertions)")
     print(f"positive assertions          {n_a}")
     print()
     print(f"  ungrounded would display   {n_a}  (every assertion)")
@@ -197,6 +213,7 @@ def main() -> None:
         "model": name, "model_name": os.environ.get("ALIS_MODEL", ""),
         "n_cases": len(set(r["case_id"] for r in rows)),
         "n_findings": len(rows), "parse_failures": parse_failures,
+        "schema_deviations": schema_deviations,
         "n_asserted": n_a, "n_withheld": n_bad,
         "withheld_rate": round(n_bad / max(n_a, 1), 4),
         "withheld_rate_ci": [round(lo, 4), round(hi, 4)] if lo is not None else None,
