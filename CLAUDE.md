@@ -54,7 +54,7 @@ README and a number from `evaluate.py` disagree, the script is right.
 | Recital model | ROC-AUC 0.901 |
 | Settlement stratum | n=1,766 (76%), **88.1%** quashed |
 | Merits stratum | n=548 (24%), **47.8%** quashed |
-| Retrieval index | 1,452 cases (53.9% of corpus recite allegations) |
+| Retrieval index | 1,452 cases = 53.9% of the corpus **pass the recital screen**; that is not the recital rate, see below |
 
 Always quote precision together with its abstention rate. Quoting 98.2% alone
 is the exact mistake that was caught and corrected once already.
@@ -210,6 +210,49 @@ Roughly a quarter of what *both* models assert is withheld. **The verifier's
 value does not depend on model size**, which is the result worth putting in
 the paper. It says nothing about legal correctness (gap 3): a withheld
 finding is one whose citation does not hold up, not one whose law is wrong.
+
+**The recital screen over-passes badly on Delhi.** First hand-labelled Delhi
+measurement, 40 orders, recital pass only — cut points are still outstanding,
+so the segmenter remains unmeasured on Delhi. Score with
+`python scripts/score_delhi_labels.py <workbook>`.
+
+| | n | human recites | model AUC | precision | recall | pass rate |
+|---|---|---|---|---|---|---|
+| **Delhi** (held out) | 40 | 25.0% [14.2, 40.2] | **0.587** [0.320, 0.833] | 22.9% [12.1, 39.0] | 80.0% | **87.5%** [73.9, 94.5] |
+| Karnataka (CV) | 37 | 29.7% | 0.762 | 41.7% | 90.9% | — |
+| Kerala (CV) | 113 | 16.8% | 0.926 | 55.2% | 84.2% | — |
+
+Two things are solid at n=40 and one is not:
+
+- **The screen over-passes.** It passes 87.5% [73.9, 94.5] of these Delhi
+  orders when 25.0% [14.2, 40.2] actually recite. Those intervals are
+  disjoint, so this is not a sampling artefact. Confusion matrix: TP 8,
+  FP 27, FN 2, TN 3.
+- **It performs worse on Delhi than on the courts it was fitted on.** The
+  AUC interval [0.320, 0.833] excludes Kerala's 0.926 and the pooled CV
+  0.901.
+- **It is not established that the screen is useless on Delhi.** That same
+  interval also includes chance (0.5), so "no better than chance" is
+  consistent with the data but not demonstrated. 10 positives is thin. Do
+  not quote 0.587 without the interval.
+
+Delhi's *base rate* is unremarkable — 25% sits between Kerala's 16.8% and
+Karnataka's 29.7%. What differs is the screen's behaviour on it, which
+explains the 53.9%-vs-20% gap that honest gap 1 recorded without
+explaining: the corpus-wide 53.9% is inflated by Delhi, where the screen
+passes almost everything.
+
+**Consequence for the retrieval index.** 941 of its 1,452 cases are Delhi.
+Extrapolating this precision, roughly 215 of them genuinely recite the
+allegations [114, 367] — an extrapolation from n=40, so wide, but it means a
+large share of indexed Delhi cases may offer a facts span with no
+allegations in it. Retrieval quality for Delhi comparables is the thing to
+re-examine, and `similarity_percentile` will not reveal this: a neighbour
+with no allegations can still be textually near.
+
+Two of the ten true recitals were missed by the model. The annotator left
+'allegations first appear at' blank, so whether the 900-character preview
+window caused those two is untested.
 
 ## Honest gaps (do not paper over these)
 

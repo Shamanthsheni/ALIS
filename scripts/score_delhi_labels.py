@@ -108,10 +108,12 @@ def read_workbook(path: pathlib.Path) -> tuple[list[dict], list[str], dict]:
               else [s for s in wb.sheetnames if s not in ("README", "Index")])
 
     docs, problems = [], []
-    blank = skipped = 0
     for name in sheets:
         ws = wb[name]
-        doc_id = ws["B2"].value
+        # doc_id is B1. It was read from B2 for a while, which is the year:
+        # nothing validated it, so the mistake only surfaced when a returned
+        # workbook was checked against the manifest.
+        doc_id = ws["B1"].value
         n_claimed = ws["B3"].value
         sents, i = [], 11
         while True:
@@ -126,30 +128,38 @@ def read_workbook(path: pathlib.Path) -> tuple[list[dict], list[str], dict]:
         cut_raw, rec_raw = ws["B4"].value, ws["B5"].value
         first_raw, note = ws["B6"].value, ws["B7"].value
 
-        if cut_raw is None and rec_raw is None:
-            blank += 1
-            continue
-        if str(cut_raw).strip().lower() == "skip" or str(rec_raw).strip().lower() == "skip":
-            skipped += 1
-            continue
-        if cut_raw is None or rec_raw is None:
-            problems.append(f"{name}: half-labelled (cut={cut_raw!r}, recites={rec_raw!r})")
-            continue
+        # The two labels are scored independently. They are two different
+        # judgements over the same document and the batch is labelled in
+        # sittings, so a sheet carrying one of them is usable for that one.
+        # Requiring both discarded a completed recital pass outright.
+        def _blank(v):
+            return v is None or str(v).strip() == ""
 
-        try:
-            cut = int(str(cut_raw).strip())
-        except (TypeError, ValueError):
-            problems.append(f"{name}: cut point {cut_raw!r} is not a whole number")
-            continue
-        if not 0 <= cut <= len(sents):
-            problems.append(f"{name}: cut point {cut} outside 0..{len(sents)}")
-            continue
-        rec = str(rec_raw).strip().lower()
-        if rec not in ("yes", "no"):
-            problems.append(f"{name}: recites {rec_raw!r} is not yes/no/skip")
-            continue
+        def _skip(v):
+            return str(v).strip().lower() == "skip"
+
+        cut = None
+        if not _blank(cut_raw) and not _skip(cut_raw):
+            try:
+                c = int(str(cut_raw).strip())
+            except (TypeError, ValueError):
+                problems.append(f"{name}: cut point {cut_raw!r} is not a whole number")
+            else:
+                if 0 <= c <= len(sents):
+                    cut = c
+                else:
+                    problems.append(f"{name}: cut point {c} outside 0..{len(sents)}")
+
+        recites = None
+        if not _blank(rec_raw) and not _skip(rec_raw):
+            r = str(rec_raw).strip().lower()
+            if r in ("yes", "no"):
+                recites = r == "yes"
+            else:
+                problems.append(f"{name}: recites {rec_raw!r} is not yes/no/skip")
+
         first = None
-        if first_raw is not None and str(first_raw).strip() != "":
+        if not _blank(first_raw):
             try:
                 first = int(str(first_raw).strip())
             except (TypeError, ValueError):
@@ -157,11 +167,18 @@ def read_workbook(path: pathlib.Path) -> tuple[list[dict], list[str], dict]:
                                 f"{first_raw!r} is not a whole number")
 
         docs.append({"sheet": name, "doc_id": doc_id, "sentences": sents,
-                     "n": len(sents), "cut": cut, "recites": rec == "yes",
-                     "first_alleg": first, "note": note})
+                     "n": len(sents), "cut": cut, "recites": recites,
+                     "first_alleg": first, "note": note,
+                     "cut_skipped": _skip(cut_raw),
+                     "recites_skipped": _skip(rec_raw)})
 
-    return docs, problems, {"labelled": len(docs), "blank": blank,
-                            "skipped": skipped, "total": len(sheets)}
+    return docs, problems, {
+        "total": len(sheets),
+        "cut_labelled": sum(1 for d in docs if d["cut"] is not None),
+        "cut_skipped": sum(1 for d in docs if d["cut_skipped"]),
+        "recites_labelled": sum(1 for d in docs if d["recites"] is not None),
+        "recites_skipped": sum(1 for d in docs if d["recites_skipped"]),
+    }
 
 
 # ------------------------------------------------- the existing two courts
@@ -259,72 +276,96 @@ def main(path: pathlib.Path) -> None:
     except ValueError:
         shown = path          # a copy scored from outside the repo
     print(f"{shown}")
-    print(f"  sheets {prog['total']}   labelled {prog['labelled']}   "
-          f"unlabelled {prog['blank']}   skipped by annotator {prog['skipped']}")
+    print(f"  sheets {prog['total']}")
+    print(f"  cut point : {prog['cut_labelled']:>3} labelled, "
+          f"{prog['cut_skipped']} skipped, "
+          f"{prog['total']-prog['cut_labelled']-prog['cut_skipped']} blank")
+    print(f"  recital   : {prog['recites_labelled']:>3} labelled, "
+          f"{prog['recites_skipped']} skipped, "
+          f"{prog['total']-prog['recites_labelled']-prog['recites_skipped']} blank")
     if problems:
         print("\n  problems (these sheets are excluded):")
         for p in problems:
             print(f"    - {p}")
-    if not docs:
-        print("\nNothing labelled yet. Fill the yellow cells and run this again.")
+    cut_docs = [d for d in docs if d["cut"] is not None]
+    rec_docs = [d for d in docs if d["recites"] is not None]
+    if not cut_docs and not rec_docs:
+        print("")
+        print("Nothing labelled yet. Fill the yellow cells and re-run.")
         return
-    if prog["labelled"] < MIN_FOR_RATE:
-        print(f"\n  *** UNRELIABLE: {prog['labelled']} labelled documents is "
-              f"below the {MIN_FOR_RATE}-item floor this project applies to "
-              f"any rate. Figures below are printed for progress only. ***")
+    for what, n in (("cut point", len(cut_docs)), ("recital", len(rec_docs))):
+        if 0 < n < MIN_FOR_RATE:
+            print("")
+            print(f"  *** UNRELIABLE: {n} {what} labels is below the "
+                  f"{MIN_FOR_RATE}-item floor this project applies to any "
+                  f"rate. Printed for progress only. ***")
 
     # -------------------------------------------------- segmentation
     section("1. REASONING-BOUNDARY DETECTION, BY COURT")
-    seg = ReasoningSegmenter(MODELS / "segmenter.joblib")
+    if not cut_docs:
+        print("No cut points labelled yet; nothing to score here. The")
+        print("recital pass below is scored independently.")
+    seg = ReasoningSegmenter(MODELS / "segmenter.joblib") if cut_docs else None
     rows = []
-    for d in docs:
+    for d in cut_docs:
         pred = seg.segment(d["sentences"]).boundary
         rows.append({"doc_id": d["doc_id"], "pred": pred, "true": d["cut"],
                      "n": d["n"]})
-    dl = pd.DataFrame(rows)
-    dl["err"] = (dl.pred - dl.true).abs()
-    dl["rel"] = dl.err / dl.n
-    dl["mid"] = ((dl.n // 2) - dl.true).abs()
+    if cut_docs:
+        dl = pd.DataFrame(rows)
+        dl["err"] = (dl.pred - dl.true).abs()
+        dl["rel"] = dl.err / dl.n
+        dl["mid"] = ((dl.n // 2) - dl.true).abs()
 
-    cv = crossval_cutpoints()
-    ins = insample_cutpoints()
+        cv = crossval_cutpoints()
+        ins = insample_cutpoints()
 
-    print(CUT_HEAD)
-    print(cut_row("Delhi", dl.err, dl.rel, "HELD OUT, shipped model"))
-    for court in sorted(cv.court.unique()):
-        g = cv[cv.court == court]
-        print(cut_row(court, g.err, g.rel, "grouped CV (as evaluate.py)"))
-    print(cut_row("KL+KA all", cv.err, cv.rel, "grouped CV (as evaluate.py)"))
-    print()
-    for court in sorted(ins.court.unique()):
-        g = ins[ins.court == court]
-        print(cut_row(court, g.err, g.rel, "in-sample, do not quote"))
-    print(f"\n{'Delhi midpoint':<11}{len(dl):>4}{(dl['mid']==0).sum():>7}"
-          f"{(dl['mid']<=2).sum():>5}{(dl['mid']<=4).sum():>5}"
-          f"{dl['mid'].mean():>7.1f}{(dl['mid']/dl.n).mean():>7.2f}"
-          f"{(dl['mid']>10).sum():>5}   baseline on the same documents")
+        print(CUT_HEAD)
+        print(cut_row("Delhi", dl.err, dl.rel, "HELD OUT, shipped model"))
+        for court in sorted(cv.court.unique()):
+            g = cv[cv.court == court]
+            print(cut_row(court, g.err, g.rel, "grouped CV (as evaluate.py)"))
+        print(cut_row("KL+KA all", cv.err, cv.rel, "grouped CV (as evaluate.py)"))
+        print()
+        for court in sorted(ins.court.unique()):
+            g = ins[ins.court == court]
+            print(cut_row(court, g.err, g.rel, "in-sample, do not quote"))
+        print(f"\n{'Delhi midpoint':<11}{len(dl):>4}{(dl['mid']==0).sum():>7}"
+              f"{(dl['mid']<=2).sum():>5}{(dl['mid']<=4).sum():>5}"
+              f"{dl['mid'].mean():>7.1f}{(dl['mid']/dl.n).mean():>7.2f}"
+              f"{(dl['mid']>10).sum():>5}   baseline on the same documents")
 
-    print("\n  'rel' is mean |pred-true| / document length. Delhi documents are "
-          "longer\n  (median %d sentences against %d for the annotated set), so "
-          "absolute\n  error is not comparable across courts and 'rel' is."
-          % (int(dl.n.median()), int(cv.n.median())))
-    if len(dl) >= 10:
-        try:
-            p = wilcoxon(dl["mid"], dl["err"]).pvalue
-            print(f"\n  Delhi, model vs midpoint baseline: Wilcoxon p = {p:.4f}")
-        except ValueError as e:
-            print(f"\n  Delhi, model vs midpoint: Wilcoxon not computable ({e})")
+        print("\n  'rel' is mean |pred-true| / document length. Delhi documents are "
+              "longer\n  (median %d sentences against %d for the annotated set), so "
+              "absolute\n  error is not comparable across courts and 'rel' is."
+              % (int(dl.n.median()), int(cv.n.median())))
+        if len(dl) >= 10:
+            try:
+                p = wilcoxon(dl["mid"], dl["err"]).pvalue
+                print(f"\n  Delhi, model vs midpoint baseline: Wilcoxon p = {p:.4f}")
+            except ValueError as e:
+                print(f"\n  Delhi, model vs midpoint: Wilcoxon not computable ({e})")
 
-    beyond = dl[dl.true > DEPLOYED_SENT_CAP]
-    print(f"\n  true cut beyond the deployed {DEPLOYED_SENT_CAP}-sentence cap: "
-          f"{len(beyond)} of {len(dl)}"
-          + ("  <- unreachable in production" if len(beyond) else ""))
+        beyond = dl[dl.true > DEPLOYED_SENT_CAP]
+        print(f"\n  true cut beyond the deployed {DEPLOYED_SENT_CAP}-sentence cap: "
+              f"{len(beyond)} of {len(dl)}"
+              + ("  <- unreachable in production" if len(beyond) else ""))
+    else:
+        cv = crossval_cutpoints()
+        print(CUT_HEAD)
+        for court in sorted(cv.court.unique()):
+            g = cv[cv.court == court]
+            print(cut_row(court, g.err, g.rel, "grouped CV (as evaluate.py)"))
+        print(cut_row("KL+KA all", cv.err, cv.rel, "grouped CV (as evaluate.py)"))
+        print("")
+        print("  Kerala and Karnataka shown for the comparison Delhi will")
+        print("  be read against once its cut points are labelled.")
 
     # -------------------------------------------------- recital
     section("2. RECITAL DETECTION, BY COURT")
     tri = RecitalClassifier(MODELS / "triage.joblib")
-    y = np.array([d["recites"] for d in docs], dtype=int)
-    s = np.array([tri.score(" ".join(d["sentences"])) for d in docs])
+    y = np.array([d["recites"] for d in rec_docs], dtype=int)
+    s = np.array([tri.score(" ".join(d["sentences"])) for d in rec_docs])
     yhat = (s >= RECITAL_THRESHOLD).astype(int)
 
     cvr = crossval_recital()
@@ -394,8 +435,10 @@ def main(path: pathlib.Path) -> None:
     section("3. WHAT THIS DOES AND DOES NOT SHOW")
     print("The Delhi rows are out-of-sample; the Kerala and Karnataka CV rows")
     print("are the comparable figures. The in-sample rows are diagnostic only.")
-    print(f"Delhi n={len(dl)} gives wide intervals: read the CIs, not the point")
-    print("estimates, and do not restate a Delhi rate without its denominator.")
+    print(f"Delhi n={max(len(cut_docs), len(rec_docs))} gives wide intervals: "
+          f"read the CIs, not the")
+    print("point estimates, and do not restate a Delhi rate without its")
+    print("denominator.")
     print("The recital labels here were made from the whole order; the model")
     print(f"sees only the first {PREVIEW_CHARS} characters, so a disagreement may be")
     print("a window problem rather than a modelling one.")
