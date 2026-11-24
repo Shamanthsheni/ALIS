@@ -90,6 +90,41 @@ cases. Doctrinal markers *invert* when you pool: civil-dispute reads −8.1%
 pooled and **+14.4%** in the merits stratum. Any analysis that does not split
 on settlement will produce backwards conclusions.
 
+**The split survives on court-recorded labels alone, but its size is
+court-dependent.** Re-run with `python scripts/ablate_court_recorded.py`.
+
+| labels | settlement | merits | gap |
+|---|---|---|---|
+| pooled, n=2,314 | 88.1% [86.5, 89.5] | 47.8% [43.7, 52.0] | +40.2 [+35.8, +44.7] |
+| **court-recorded, n=1,061** | **85.2%** [82.2, 87.8] | **48.3%** [43.7, 53.0] | **+36.9** [+31.5, +42.3] |
+
+Overlapping intervals, same direction, same order of magnitude; on a
+logistic fit over the court-recorded cases the settlement term is OR 4.32,
+p = 9e-21. The merits rate barely moves. The stratification rule stands.
+
+**The settlement rate's 3-point drop is Delhi leaving, not label quality.**
+Across the two disjoint halves, settlement reads 85.2% court-recorded
+against 89.6% rule-derived, −4.3 points [−7.7, −1.0], p = 0.009 — which
+looks like the dispositive-language rule over-committing to "allowed" on
+orders that say "quashed in view of the compromise". It does not survive
+disentangling: Delhi is 100% rule-derived and 90% of all rule-derived
+labels, so dropping derived labels and dropping Delhi are nearly the same
+operation. Within Kerala+Karnataka, which carry both sources, the rule shows
+settlement −5.7 [−12.7, +1.3] p=0.22 and merits −14.7 [−29.4, −0.0] p=0.06.
+Neither is significant, and the derived arms are small (77 and 46), so this
+is an absence of evidence of bias, **not** evidence the rule is unbiased.
+
+**The direction holds inside each court**, which is the strongest form of the
+finding and what actually rules out a pooling artefact: Karnataka +18.8
+[+8.8, +28.8], Kerala +34.8 [+27.1, +42.5], both excluding zero.
+
+**But stop quoting one gap.** Settlement × Kerala interaction is +1.430
+[+0.816, +2.045], p < 0.0001: the gap is roughly 19 points in Karnataka and
+35 in Kerala. Quote it per court, or as a range across courts. And note the
+price of the cleaner label — restricting keeps 46% of labelled cases and
+removes Delhi entirely (0 of 1,061), so any court-recorded-only figure is a
+Kerala/Karnataka figure.
+
 **Negation-aware marker matching** (`alis/markers.py`). Indian judgments state
 absence in the words used for presence — "has no criminal antecedents". 89 of
 117 antecedent mentions were negated; counting naively made antecedents appear
